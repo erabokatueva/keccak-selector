@@ -1,0 +1,9 @@
+[package]
+name = "keccak-selector"
+version = "0.1.0"
+edition = "2021"
+authors = ["erabokatueva"]
+description = "Derive 4-byte Ethereum function selectors from signatures"
+license = "MIT"
+
+[dependencies]
