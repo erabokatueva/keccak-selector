@@ -93,3 +93,37 @@ pub fn selector_for(signature: &Signature) -> [u8; 4] {
 pub fn selector_hex(signature: &Signature) -> String {
     to_hex(&selector_for(signature))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{parse_signature, selector_hex, SelectorError};
+
+    #[test]
+    fn parses_transfer_signature() {
+        let signature = parse_signature("transfer(address,uint256)").expect("valid");
+        assert_eq!(signature.params, vec!["address", "uint256"]);
+        assert_eq!(signature.canonical(), "transfer(address,uint256)");
+    }
+
+    #[test]
+    fn expands_aliases_and_drops_spacing() {
+        let signature = parse_signature(" approve( address , uint ) ").expect("valid");
+        assert_eq!(signature.canonical(), "approve(address,uint256)");
+    }
+
+    #[test]
+    fn matches_the_known_transfer_selector() {
+        let signature = parse_signature("transfer(address,uint256)").expect("valid");
+        assert_eq!(selector_hex(&signature), "a9059cbb");
+    }
+
+    #[test]
+    fn rejects_malformed_signatures() {
+        assert_eq!(
+            parse_signature("transfer").unwrap_err(),
+            SelectorError::MissingParentheses
+        );
+        assert_eq!(parse_signature("(uint256)").unwrap_err(), SelectorError::EmptyName);
+        assert_eq!(parse_signature("f(a,,b)").unwrap_err(), SelectorError::EmptyParameter);
+    }
+}
